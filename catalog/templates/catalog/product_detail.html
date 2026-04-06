@@ -1,8 +1,11 @@
 {% extends "catalog/base.html" %}
+
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block content %}
+
 <h1>{{ product.name }}</h1>
+
 {# БЕЙДЖ НАЛИЧИЯ #}
 {% if product.stock > 0 %}
   <div style="display:inline-block;padding:6px 10px;border-radius:8px;">
@@ -32,6 +35,24 @@
   {% endif %}
 </p>
 
+<div class="product-actions" style="margin-top: 20px; display: flex; gap: 15px; align-items: center;">
+    {% if product.stock > 0 %}
+        <a href="{% url 'catalog:cart_add' product.id %}" 
+           style="background-color: #007bff; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+           🛒 Добавить в корзину
+        </a>
+    {% else %}
+        <p style="color: #dc3545; font-weight: bold;">К сожалению, товара нет в наличии</p>
+    {% endif %}
+
+    {# КНОПКА ЛАЙКА (Задание 4) #}
+    <button onclick="toggleLike({{ product.id }})" 
+            id="like-btn-{{ product.id }}" 
+            style="background-color: #f8f9fa; border: 1px solid #ddd; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s;">
+        ❤️ Лайк (<span id="like-count-{{ product.id }}">{{ product.likes.count|default:0 }}</span>)
+    </button>
+</div>
+
 {# ГАЛЕРЕЯ ФОТО #}
 <h3>Фото</h3>
 
@@ -47,4 +68,41 @@
 {% else %}
   <p>Фото пока нет.</p>
 {% endif %}
+
+{# JS СКРИПТ ДЛЯ FETCH (Задание 4) #}
+<script>
+function toggleLike(productId) {
+    fetch(`/like/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',  // Передаем токен безопасности
+            'Content-Type': 'application/json'
+        },
+    })
+    .then(response => {
+        if (!response.ok) {
+            alert('Нужно войти в систему, чтобы ставить лайки!');
+            throw new Error('Unauthorized');
+        }
+        return response.json();
+    })
+    .then(data => {
+        // Находим спан с числом и обновляем его
+        const countSpan = document.getElementById(`like-count-${productId}`);
+        countSpan.innerText = data.count;
+        
+        // Меняем цвет кнопки в зависимости от того, стоит лайк или нет
+        const btn = document.getElementById(`like-btn-${productId}`);
+        if (data.liked) {
+            btn.style.backgroundColor = '#ffe4e1';
+            btn.style.borderColor = '#ffb6c1';
+        } else {
+            btn.style.backgroundColor = '#f8f9fa';
+            btn.style.borderColor = '#ddd';
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+
 {% endblock %}

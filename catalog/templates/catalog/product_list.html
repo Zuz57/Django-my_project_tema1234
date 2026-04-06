@@ -1,55 +1,98 @@
 {% extends "catalog/base.html" %}
-{% block title %}{{ category.name }}{% endblock %}
+
+{% block title %}
+    {% if category %}{{ category.name }}{% else %}Все товары{% endif %}
+{% endblock %}
+
 {% block content %}
-<h1>{{ category.name }}</h1>
-<form method="get">
-  <input name="q" placeholder="Поиск" value="{{ request.GET.q|default:'' }}">
+<div class="container">
+    <h2>{% if category %}{{ category.name }}{% else %}Каталог товаров{% endif %}</h2>
 
-  <input name="min_price" placeholder="Цена от" value="{{ request.GET.min_price|default:'' }}">
-  <input name="max_price" placeholder="Цена до" value="{{ request.GET.max_price|default:'' }}">
+    {# 1. ФОРМА ФИЛЬТРОВ #}
+    <div class="filter-section" style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #e9ecef;">
+        <form method="get" style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+            
+            {% for field in filter.form %}
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 0.85em; color: #666; font-weight: 600;">
+                        {{ field.label }}
+                    </label>
+                    <div class="custom-filter-input">
+                        {{ field }}
+                    </div>
+                </div>
+            {% endfor %}
 
-  <label>
-    <input type="checkbox" name="in_stock" value="1"
-           {% if request.GET.in_stock == "1" %}checked{% endif %}>
-    В наличии
-  </label>
+            <div style="display: flex; gap: 10px; margin-bottom: 2px;">
+                <button type="submit" class="btn-add" style="background: #444; border: none; cursor: pointer; height: 40px; padding: 0 25px; color: white; border-radius: 5px;">
+                    Применить
+                </button>
+                <a href="{% url 'catalog:home' %}" style="background: #e9ecef; color: #495057; padding: 10px 15px; border-radius: 5px; text-decoration: none; font-size: 0.9em; display: flex; align-items: center; height: 10px;">
+                    Сбросить
+                </a>
+            </div>
+        </form>
+    </div>
 
-  <select name="sort">
-    <option value="">По умолчанию</option>
-    <option value="price_asc"  {% if request.GET.sort == "price_asc" %}selected{% endif %}>Дешевле</option>
-    <option value="price_desc" {% if request.GET.sort == "price_desc" %}selected{% endif %}>Дороже</option>
-    <option value="new"        {% if request.GET.sort == "new" %}selected{% endif %}>Новинки</option>
-  </select>
+    {# 2. КОНТЕЙНЕР С КАРТОЧКАМИ (с добавлением картинок) #}
+    <div class="product-container" style="display: flex; flex-direction: column; gap: 15px;">
+        {% for product in page_obj %}
+            <div class="product-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 6px solid #007bff; display: flex; align-items: center; gap: 20px;">
+                
+                {# БЛОК С КАРТИНКОЙ #}
+                <div class="product-image" style="width: 100px; height: 100px; flex-shrink: 0; overflow: hidden; border-radius: 8px; background: #f8f9fa; display: flex; align-items: center; justify-content: center;">
+                    {% if product.images.all %}
+                        {# Берем первое изображение из связанных #}
+                        <img src="{{ product.images.all.0.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <span style="color: #ccc; font-size: 0.8em;">Нет фото</span>
+                    {% endif %}
+                </div>
 
-  <button type="submit">Применить</button>
-  <a href="{% url 'catalog:product_list_by_category' catalog.slug %}">Сбросить</a>
-</form>
+                {# ИНФОРМАЦИЯ О ТОВАРЕ #}
+                <div class="product-info" style="flex-grow: 1;">
+                    <a href="{% url 'catalog:product_detail' product.slug %}" style="font-size: 1.2em; font-weight: bold; color: #333; text-decoration: none;">
+                        {{ product.name }}
+                    </a>
+                    <p style="margin: 5px 0; color: #555;">Цена: <strong style="color: #333;">{{ product.price }} тг</strong></p>
+                    
+                    {% if product.stock > 0 %}
+                        <span style="color: #28a745; font-size: 0.9em; font-weight: 600;">✅ В наличии</span>
+                    {% else %}
+                        <span style="color: #dc3545; font-size: 0.9em; font-weight: 600;">❌ Нет в наличии</span>
+                    {% endif %}
+                </div>
 
-{% if page_obj.object_list %}
-  <ul>
-    {% for p in page_obj %}
-  <div>
-    <a href="{% url 'catalog:product_detail' p.slug %}">{{ p.name }}</a>
-    — {{ p.price }} тг
-    {% if p.stock > 0 %} ✅ В наличии {% else %} ❌ Нет {% endif %}
-  </div>
-{% endfor %}
+                {# ДЕЙСТВИЕ (КНОПКА) #}
+                <div class="product-action">
+                    {% if product.stock > 0 %}
+                        <a href="{% url 'catalog:cart_add' product.id %}" class="btn-add" style="background-color: #ff9800; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 5px; white-space: nowrap;">
+                            🛒 Добавить
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div style="text-align: center; padding: 50px; color: #666;">
+                <h3>Товары не найдены 🔍</h3>
+                <p>Попробуйте изменить параметры фильтрации.</p>
+            </div>
+        {% endfor %}
+    </div>
 
-  </ul>
-
-  <div>
-    {% if page_obj.has_previous %}
-  <a href="?page={{ page_obj.previous_page_number }}{% if qs_params %}&{{ qs_params }}{% endif %}">← Назад</a>
-{% endif %}
-
-{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
-
-{% if page_obj.has_next %}
-  <a href="?page={{ page_obj.next_page_number }}{% if qs_params %}&{{ qs_params }}{% endif %}">Вперёд →</a>
-{% endif %}
-
-  </div>
-{% else %}
-  <p>Товаров пока нет.</p>
-{% endif %}
+    {# 3. ПАГИНАЦИЯ #}
+    {% if page_obj.has_other_pages %}
+        <div style="margin-top: 30px; text-align: center; display: flex; justify-content: center; gap: 10px; align-items: center;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if qs_params %}&{{ qs_params }}{% endif %}" style="padding: 8px 15px; background: #eee; border-radius: 5px; text-decoration: none; color: #333;">&laquo; Назад</a>
+            {% endif %}
+            
+            <span style="font-weight: bold;">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if qs_params %}&{{ qs_params }}{% endif %}" style="padding: 8px 15px; background: #eee; border-radius: 5px; text-decoration: none; color: #333;">Вперед &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

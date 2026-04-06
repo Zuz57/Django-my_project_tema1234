@@ -1,0 +1,46 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Мои заказы{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 20px;">
+    <h2>📦 Мои заказы</h2>
+    <hr>
+
+    {% if orders %}
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+                <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                    <th style="padding: 10px; text-align: left;">Номер</th>
+                    <th style="padding: 10px; text-align: left;">Дата</th>
+                    <th style="padding: 10px; text-align: left;">Статус</th>
+                    <th style="padding: 10px; text-align: left;">Получатель</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px;">Заказ №{{ order.id }}</td>
+                        <td style="padding: 10px;">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                        <td style="padding: 10px;">
+                            {# Тот самый человекочитаемый статус из Темы 7 #}
+                            <span style="padding: 5px 10px; border-radius: 15px; background: #e9ecef;">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 10px;">{{ order.full_name }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        {# Обработка пустого состояния согласно заданию #}
+        <div style="text-align: center; padding: 40px;">
+            <p style="font-size: 1.2em; color: #6c757d;">У вас пока нет оформленных заказов.</p>
+            <a href="{% url 'catalog:category_list' %}" class="btn btn-primary">Перейти к покупкам</a>
+        </div>
+    {% endif %}
+
+    <p><a href="{% url 'catalog:home' %}">⬅ На главную</a></p>
+</div>
+{% endblock %}

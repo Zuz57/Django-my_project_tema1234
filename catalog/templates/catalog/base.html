@@ -4,12 +4,87 @@
   <meta charset="utf-8">
   <title>{% block title %}Shop{% endblock %}</title>
 </head>
+<style>
+  
+    /* Общие стили для всей страницы */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f4f7f6;
+    }
+
+    /* Стили навигации (шапки) */
+    header {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    header a {
+        text-decoration: none;
+        color: #007bff;
+        margin-right: 15px;
+        font-weight: 500;
+    }
+
+    header a:hover {
+        text-decoration: underline;
+    }
+
+    /* Стили для кнопок */
+    .btn-add {
+        background-color: #007bff; /* Как в твоей корзине */
+        color: white;
+        padding: 8px 16px;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.3s;
+    }
+
+    .btn-add:hover {
+        background-color: #007bff;
+    }
+
+    /* Карточки товаров или списки */
+    .product-item {
+        background: white;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border-left: 5px solid #007bff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
 <body>
   <header>
     <a href="{% url 'catalog:home' %}">Магазин</a> |
-    <a href="{% url 'catalog:category_list' %}">Категории</a>
-    <hr>
-  </header>
+    <a href="{% url 'catalog:category_list' %}">Категории</a> |
+    <a href="{% url 'catalog:cart_detail' %}" style="font-weight: bold; color: #28a745;">
+            🛒 Корзина ({{ request.session.cart|length|default:0 }})</a>
+
+    <span style="float: right;">
+        {% if user.is_authenticated %}
+            Привет, <strong>{{ user.username }}</strong> |
+            <a href="{% url 'catalog:my_orders' %}">Мои заказы</a> |
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Войти</a> |
+            <a href="{% url 'catalog:register' %}">Регистрация</a>
+        {% endif %}
+    </span>
+</header>
 
   <main>
     {% block content %}{% endblock %}

@@ -1,17 +1,59 @@
 {% extends "catalog/base.html" %}
 {% block title %}Главная{% endblock %}
 {% block content %}
-<h1>Категории</h1>
+<div class="container">
+    <h1>Добро пожаловать на маркетплейс JonyCom!</h1>
 
-{% if categories %}
-  <ul>
-    {% for c in categories %}
-      <li>
-        <a href="{% url 'catalog:product_list_by_category' c.slug %}">{{ c.name }}</a>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>Категории не добавлены.</p>
-{% endif %}
+    {# СПИСОК КАТЕГОРИЙ #}
+    <div class="categories-section" style="margin-bottom: 40px;">
+        <h3>Категории</h3>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {% for category in categories %}
+                <a href="{% url 'catalog:product_list_by_category' category.slug %}" 
+                   style="padding: 10px 20px; background: #007bff; color: white; border-radius: 20px; text-decoration: none;">
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# НОВИНКИ НА ГЛАВНОЙ #}
+    <div class="featured-products">
+        <h2 style="margin-bottom: 20px;">Новинки каталога</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+            {% for product in featured_products %}
+                <div class="product-card" style="background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 10px; border: 1px solid #eee;">
+                    
+                    {# КАРТИНКА #}
+                    <div style="width: 100%; height: 200px; overflow: hidden; border-radius: 8px; background: #f8f9fa;">
+                        {% if product.images.all %}
+                            <img src="{{ product.images.all.0.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #ccc;">Нет фото</div>
+                        {% endif %}
+                    </div>
+
+                    {# ИНФО #}
+                    <div style="flex-grow: 1;">
+                        <a href="{% url 'catalog:product_detail' product.slug %}" style="font-weight: bold; color: #333; text-decoration: none; font-size: 1.1em;">
+                            {{ product.name }}
+                        </a>
+                        <p style="margin: 8px 0; font-size: 1.2em; color: #007bff;"><strong>{{ product.price }} тг</strong></p>
+                    </div>
+
+                    {# КНОПКА #}
+                    {% if product.stock > 0 %}
+                        <a href="{% url 'catalog:cart_add' product.id %}" 
+                           style="background: #007bff; color: white; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+                            🛒 В корзину
+                        </a>
+                    {% else %}
+                        <span style="text-align: center; color: #dc3545; font-size: 0.9em;">Нет в наличии</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
 {% endblock %}
