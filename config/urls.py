@@ -21,6 +21,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('', include('catalog.urls', namespace='catalog')),
+    path('admin/', admin.site.urls),
+    path('api/', include('tasks.urls')), # Все задачи будут по адресу /api/tasks/
+    path('api-auth/', include('rest_framework.urls')),
 ]
 from django.conf import settings
 from django.conf.urls.static import static
